@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Monochrome Admin{% endblock %}
+{% block header_title %}Overview{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl">
+    
+    <!-- Big Heading -->
+    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-black tracking-tighter mb-4">Dashboard</h1>
+    <p class="text-secondary text-lg mb-10 max-w-2xl">Welcome back. Here is a high-level overview of your portfolio metrics and recent activity.</p>
+
+    <!-- 3 Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        <!-- Card 1 -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-outline-variant/60 flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-4">
+                <div class="text-secondary">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                </div>
+            </div>
+            <div>
+                <h3 class="text-4xl font-heading font-black mb-1">{{ total_projects }}</h3>
+                <p class="text-sm font-medium text-secondary">Total Projects</p>
+            </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-outline-variant/60 flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-4">
+                <div class="text-secondary">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+                {% if unread_messages > 0 %}
+                <span class="bg-gray-100 text-secondary text-xs px-2 py-0.5 rounded-full font-bold">{{ unread_messages }} new</span>
+                {% endif %}
+            </div>
+            <div>
+                <h3 class="text-4xl font-heading font-black mb-1">{{ unread_messages }}</h3>
+                <p class="text-sm font-medium text-secondary">New Messages</p>
+            </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-outline-variant/60 flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-4">
+                <div class="text-secondary">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                </div>
+            </div>
+            <div>
+                <h3 class="text-4xl font-heading font-black mb-1">{{ total_skills }}</h3>
+                <p class="text-sm font-medium text-secondary">Total Skills</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Section: Recent Projects & Quick Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Recent Projects -->
+        <div class="lg:col-span-2 bg-white rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm border border-outline-variant/60">
+            <div class="flex justify-between items-end mb-6">
+                <h2 class="text-2xl font-heading font-bold">Recent Projects</h2>
+                <a href="{{ url_for('dashboard_projects') }}" class="text-sm font-medium text-secondary hover:text-primary flex items-center gap-1 transition-colors">
+                    View All <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </a>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-[10px] font-mono text-secondary border-b border-outline-variant/60">
+                            <th class="pb-3 font-medium uppercase tracking-wider">Project Name</th>
+                            <th class="pb-3 font-medium uppercase tracking-wider">Date Modified</th>
+                            <th class="pb-3 font-medium uppercase tracking-wider">Status</th>
+                            <th class="pb-3 font-medium uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        {% for project in recent_projects %}
+                        <tr class="border-b border-outline-variant/30 last:border-0 hover:bg-gray-50/50 transition-colors">
+                            <td class="py-4 font-semibold text-primary">{{ project.title }}</td>
+                            <td class="py-4 text-secondary text-sm">{{ project.created_at.strftime('%b %d, %Y') if project.created_at else '-' }}</td>
+                            <td class="py-4">
+                                <span class="bg-[#e4e4e7] text-primary text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Published</span>
+                            </td>
+                            <td class="py-4 text-secondary">...</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-secondary">No projects found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm border border-outline-variant/60">
+            <h2 class="text-2xl font-heading font-bold mb-6">Quick Actions</h2>
+            
+            <div class="space-y-4">
+                <a href="{{ url_for('add_project') }}" class="w-full bg-primary text-white font-semibold text-sm tracking-wide rounded-full py-3.5 transition-transform hover:-translate-y-0.5 hover:shadow-lg flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Add Project
+                </a>
+                
+                <a href="{{ url_for('dashboard_profile') }}" class="w-full bg-transparent border border-primary text-primary font-semibold text-sm tracking-wide rounded-full py-3.5 transition-colors hover:bg-black/5 flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                    Edit Profile
+                </a>
+
+                <div class="pt-4 mt-4 border-t border-outline-variant/60 text-center">
+                    <a href="{{ url_for('dashboard_messages') }}" class="text-sm font-medium text-secondary hover:text-primary transition-colors flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        View Inbox
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

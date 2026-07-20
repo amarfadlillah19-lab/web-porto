@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Inbox - Monochrome Admin{% endblock %}
+{% block header_title %}Inbox{% endblock %}
+
+{% block content %}
+<script type="application/json" id="messages-data">
+    {{ messages_json|safe }}
+</script>
+
+<div class="h-auto md:h-[calc(100vh-8rem)]" x-data="messagesInbox()">
+    
+    <!-- Top Bar within Content -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+        <h1 class="text-2xl font-heading font-black tracking-tighter">Inbox</h1>
+        <div class="relative w-full sm:w-auto">
+            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" x-model="search" placeholder="Search messages..." class="w-full sm:w-64 pl-9 pr-4 py-2 bg-[#f4f4f5] rounded-full text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary border border-transparent focus:border-outline-variant">
+        </div>
+    </div>
+
+    <!-- Main Split View -->
+    <div class="flex flex-col md:flex-row h-auto md:h-[calc(100%-4rem)] gap-4 md:gap-6">
+        
+        <!-- Left: Message List -->
+        <div class="w-full md:w-80 flex-shrink-0 flex flex-col" :class="{ 'hidden md:flex': mobileShowDetail }">
+            <!-- Tabs -->
+            <div class="flex items-center justify-between mb-4 px-1">
+                <div class="flex bg-[#f4f4f5] rounded-lg p-1">
+                    <button @click="tab = 'all'" :class="tab === 'all' ? 'bg-white shadow-sm' : ''" class="px-4 py-1.5 text-xs font-bold rounded-md transition-colors">
+                        All <span class="bg-gray-200 text-gray-500 px-1.5 py-0.5 rounded ml-1 text-[10px]" x-text="messages.length"></span>
+                    </button>
+                    <button @click="tab = 'unread'" :class="tab === 'unread' ? 'bg-white shadow-sm' : 'text-secondary'" class="px-4 py-1.5 text-xs font-bold rounded-md transition-colors">
+                        Unread
+                    </button>
+                </div>
+                <button class="text-secondary hover:text-primary"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg></button>
+            </div>
+
+            <!-- List -->
+            <div class="flex-1 overflow-y-auto bg-white border border-outline-variant/60 rounded-2xl max-h-[40vh] md:max-h-none">
+                <template x-for="m in filteredMessages" :key="m.id">
+                    <div @click="selectedId = m.id; mobileShowDetail = true" 
+                         :class="selectedId === m.id ? 'border-l-4 border-l-primary bg-gray-50' : 'border-l-4 border-l-transparent hover:bg-gray-50/50'"
+                         class="p-4 border-b border-outline-variant/40 cursor-pointer transition-all">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="text-sm font-bold truncate" :class="m.is_read ? 'text-gray-700' : 'text-primary'" x-text="m.name"></h3>
+                            <span class="text-[10px] font-bold text-gray-400 whitespace-nowrap ml-2" x-text="m.shortDate"></span>
+                        </div>
+
+                        <p class="text-xs text-gray-500 line-clamp-2" x-text="m.message"></p>
+                        
+                        <template x-if="!m.is_read">
+                            <span class="inline-block mt-3 bg-gray-100 text-[9px] uppercase font-bold tracking-wider px-2 py-1 rounded text-primary">New Message</span>
+                        </template>
+                    </div>
+                </template>
+                <div x-show="filteredMessages.length === 0" class="p-8 text-center text-secondary text-sm">
+                    No messages found.
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Message Detail -->
+        <div class="flex-1 flex flex-col bg-white border border-outline-variant/60 rounded-2xl overflow-hidden relative" :class="{ 'hidden md:flex': !mobileShowDetail && !selectedMessage, 'flex': mobileShowDetail || selectedMessage }">
+            <template x-if="selectedMessage">
+                <div class="flex flex-col h-full">
+                    <!-- Detail Header -->
+                    <div class="p-4 sm:p-6 md:p-8 border-b border-outline-variant/40">
+                        <div class="flex justify-between items-start mb-4 md:mb-6">
+                            <div class="flex items-center gap-3 md:gap-4">
+                                <!-- Tombol Kembali (Mobile only) -->
+                                <button @click="mobileShowDetail = false" class="md:hidden flex-shrink-0 w-8 h-8 rounded-full border border-outline-variant/80 flex items-center justify-center text-secondary hover:text-primary hover:bg-gray-50">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                                </button>
+                                <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary text-white flex items-center justify-center font-heading font-bold text-base md:text-lg flex-shrink-0" x-text="selectedMessage.name.charAt(0)"></div>
+                                <div class="min-w-0">
+                                    <h2 class="text-base md:text-lg font-heading font-bold text-primary truncate" x-text="selectedMessage.name"></h2>
+                                    <p class="text-[10px] sm:text-xs text-secondary font-mono truncate"><span x-text="selectedMessage.email"></span> <span class="text-gray-300 mx-1 sm:mx-2">&bull;</span> <span x-text="selectedMessage.date"></span></p>
+                                </div>
+                            </div>
+                            <div class="flex gap-1 sm:gap-2 flex-shrink-0">
+                                <form x-bind:action="`/dashboard/messages/read/${selectedMessage.id}`" method="POST" class="inline">
+                                    <button type="submit" class="w-8 h-8 rounded-full border border-outline-variant/80 flex items-center justify-center text-secondary hover:text-primary hover:bg-gray-50" title="Mark Read"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></button>
+                                </form>
+
+                                <form x-bind:action="`/dashboard/messages/delete/${selectedMessage.id}`" method="POST" class="inline" onsubmit="return confirm('Hapus pesan ini?');">
+                                    <button type="submit" class="w-8 h-8 rounded-full border border-outline-variant/80 flex items-center justify-center text-secondary hover:text-red-600 hover:bg-red-50"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detail Body -->
+                    <div class="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+                        <div class="prose prose-sm max-w-none text-primary whitespace-pre-wrap font-medium leading-relaxed" x-text="selectedMessage.message"></div>
+                    </div>
+
+
+                </div>
+            </template>
+            <template x-if="!selectedMessage">
+                <div class="flex-1 flex items-center justify-center text-gray-400 flex-col p-8">
+                    <svg class="w-12 h-12 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <p class="text-sm font-medium">Select a message to read</p>
+                </div>
+            </template>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function messagesInbox() {
+        const data = document.getElementById('messages-data').textContent;
+        const messages = JSON.parse(data);
+        return {
+            tab: 'all',
+            search: '',
+            selectedId: messages.length > 0 ? messages[0].id : null,
+            mobileShowDetail: false,
+            messages: messages,
+            get filteredMessages() {
+                return this.messages.filter(m => {
+                    const matchesTab = this.tab === 'all' || (this.tab === 'unread' && !m.is_read);
+                    const matchesSearch = m.name.toLowerCase().includes(this.search.toLowerCase()) || 
+                                          (m.message && m.message.toLowerCase().includes(this.search.toLowerCase()));
+                    return matchesTab && matchesSearch;
+                });
+            },
+            get selectedMessage() {
+                return this.messages.find(m => m.id === this.selectedId);
+            }
+        }
+    }
+</script>
+{% endblock %}

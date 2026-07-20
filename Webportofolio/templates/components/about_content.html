@@ -1,0 +1,77 @@
+<section id="about" class="py-12 md:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-16">
+            <h2 class="text-4xl md:text-5xl font-heading font-extrabold tracking-tight mb-6">Tentang Saya</h2>
+            <div class="w-20 h-1 bg-primary mb-8"></div>
+            <p class="text-lg text-secondary max-w-3xl leading-relaxed">
+                {{ profile.about if profile else 'Saya adalah mahasiswa semester dua yang akan naik ke semester tiga.' }}
+            </p>
+        </div>
+
+        <!-- Grid: Pendidikan & Pengalaman | Skills -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16">
+            <div class="space-y-8">
+                <h3 class="text-2xl font-heading font-bold flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6"></path></svg>
+                    Pendidikan
+                </h3>
+                <div class="p-6 bg-white border border-outline-variant rounded-2xl shadow-sm">
+                    {% if educations %}
+                        <div class="space-y-4">
+                        {% for edu in educations %}
+                            <div>
+                                <h4 class="font-bold text-lg">{{ edu.degree }}</h4>
+                                <p class="text-secondary text-sm font-mono mt-1">{{ edu.institution }} {% if edu.years %}&bull; {{ edu.years }}{% endif %}</p>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-secondary text-sm italic">Belum ada data pendidikan.</p>
+                    {% endif %}
+                </div>
+                <h3 class="text-2xl font-heading font-bold flex items-center gap-2 pt-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    Pengalaman
+                </h3>
+                <div class="p-6 bg-white border border-outline-variant rounded-2xl shadow-sm">
+                    {% if experiences %}
+                        <div class="space-y-4">
+                        {% for exp in experiences %}
+                            <div>
+                                <h4 class="font-bold text-lg">{{ exp.title }}</h4>
+                                <p class="text-secondary text-sm font-mono mt-1">{{ exp.company }} {% if exp.years %}&bull; {{ exp.years }}{% endif %}</p>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-secondary text-sm italic">Belum ada data pengalaman.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="space-y-8">
+                <h3 class="text-2xl font-heading font-bold flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    Keahlian & Teknologi
+                </h3>
+                <div class="p-8 bg-white border border-outline-variant rounded-2xl shadow-sm">
+                    <div class="flex flex-wrap gap-3">
+                        {% if skills %}
+                            {% for skill in skills %}
+                                <span class="tech-chip">{{ skill.name }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="tech-chip">PYTHON</span>
+                            <span class="tech-chip">FLASK</span>
+                            <span class="tech-chip">HTML</span>
+                            <span class="tech-chip">CSS</span>
+                            <span class="tech-chip">TAILWIND</span>
+                            <span class="tech-chip">JAVASCRIPT</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
